@@ -2,12 +2,22 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Search, MapPin, ArrowRight, Building2, Home as HomeIcon, Key, TrendingUp } from 'lucide-react';
 import { mockProperties } from '@/lib/data';
 import { PropertyCard } from '@/components/ui/PropertyCard';
+import { useRef } from 'react';
 
 export default function Home() {
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"]
+  });
+  
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
   const featuredProperties = mockProperties.filter(p => p.featured).slice(0, 3);
   
   const categories = [
@@ -18,36 +28,37 @@ export default function Home() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen" ref={containerRef}>
       {/* Hero Section */}
       <section className="relative h-[85vh] min-h-[600px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
+        <motion.div className="absolute inset-0 z-0" style={{ y }}>
           <Image
             src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
-            alt="Beautiful modern home"
+            alt="The Glass Observance"
             fill
-            className="object-cover"
+            className="object-cover brightness-[0.85]"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-background flex" />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-background" />
+        </motion.div>
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 md:px-6 flex flex-col items-center text-center mt-12">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
+            style={{ opacity }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="max-w-3xl"
+            className="max-w-4xl"
           >
-            <span className="px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 text-sm font-medium tracking-wide shadow-xl mb-6 inline-block">
-              Premium Real Estate Platform
+            <span className="px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl text-white border border-white/20 text-[11px] font-bold uppercase tracking-[0.25em] shadow-2xl mb-8 inline-block font-jakarta">
+              The Art of Modern Living
             </span>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-tight">
-              Find a home that <br className="hidden md:block"/>
-              reflects your <span className="text-primary italic font-light">style</span>
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tighter text-white mb-8 leading-[0.9] font-jakarta">
+              Architecture <br className="hidden md:block"/>
+              meets <span className="text-primary italic font-light tracking-normal">tranquility.</span>
             </h1>
-            <p className="text-lg md:text-xl text-white/80 font-light mb-10 max-w-2xl mx-auto">
-              Discover stunning properties in breathtaking locations. Experience real estate with unparalleled elegance and simplicity.
+            <p className="text-lg md:text-xl text-white/80 font-medium mb-12 max-w-2xl mx-auto leading-relaxed">
+              We curate global sanctuaries where visionary design and natural landscapes converge. Discover a home that doesn't just house you—it inspires you.
             </p>
           </motion.div>
 
@@ -56,29 +67,29 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="w-full max-w-4xl bg-background rounded-3xl sm:rounded-full p-2.5 shadow-2xl flex flex-col sm:flex-row items-center gap-2"
+            className="w-full max-w-4xl bg-background/95 backdrop-blur-md rounded-3xl p-3 shadow-2xl flex flex-col sm:flex-row items-center gap-2 border border-white/10"
           >
-            <div className="flex-1 flex items-center px-4 md:px-6 w-full gap-3 border-b sm:border-b-0 sm:border-r border-border pb-3 sm:pb-0">
+            <div className="flex-1 flex items-center px-6 w-full gap-4 border-b sm:border-b-0 sm:border-r border-border/50 py-3 sm:py-0">
               <MapPin className="text-primary w-5 h-5 shrink-0" />
               <input 
                 type="text" 
-                placeholder="Where do you want to live?" 
-                className="w-full bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground placeholder:font-light"
+                placeholder="Search global destinations..." 
+                className="w-full bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground/60 text-sm font-medium"
               />
             </div>
-            <div className="flex-1 flex items-center px-4 md:px-6 w-full gap-3 py-2 sm:py-0">
-              <HomeIcon className="text-primary w-5 h-5 shrink-0" />
-              <select className="w-full bg-transparent border-none outline-none text-foreground appearance-none cursor-pointer">
-                <option value="">Property Type</option>
-                <option value="house">House</option>
-                <option value="villa">Villa</option>
-                <option value="apartment">Apartment</option>
+            <div className="flex-1 flex items-center px-6 w-full gap-4 py-3 sm:py-0">
+              <Building2 className="text-primary w-5 h-5 shrink-0" />
+              <select className="w-full bg-transparent border-none outline-none text-foreground appearance-none cursor-pointer font-medium text-sm">
+                <option value="">Residential Type</option>
+                <option value="villa">Villas & Estates</option>
+                <option value="penthouse">Penthouses</option>
+                <option value="retreat">Coastal Retreats</option>
               </select>
             </div>
             <Link href="/properties" className="w-full sm:w-auto">
-              <button className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-primary-foreground px-8 py-3.5 rounded-full font-medium transition-all duration-300 flex items-center justify-center gap-2 group whitespace-nowrap shadow-sm hover:shadow-md">
-                Search
-                <Search className="w-4 h-4 transition-transform group-hover:scale-110" />
+              <button className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-primary-foreground px-10 py-4 rounded-2xl font-bold transition-all duration-300 flex items-center justify-center gap-3 group whitespace-nowrap shadow-lg">
+                Explore
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </button>
             </Link>
           </motion.div>
@@ -86,20 +97,30 @@ export default function Home() {
       </section>
 
       {/* Featured Properties */}
-      <section className="py-24 bg-background">
+      <section className="py-32 bg-background">
         <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-            <div className="max-w-2xl">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-foreground">Featured exclusive properties</h2>
-              <p className="text-muted-foreground text-lg font-light">Explore our handpicked selection of premium estates tailored for modern luxury living.</p>
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8 }}
+            className="flex flex-col lg:flex-row justify-between items-end mb-20 gap-8"
+          >
+            <div className="max-w-3xl">
+              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tighter mb-6 text-foreground font-jakarta italic">
+                Our Curated <span className="not-italic text-primary">Masterpieces</span>
+              </h2>
+              <p className="text-muted-foreground/80 text-xl font-medium leading-relaxed">
+                Hand-selected residences that represent the pinnacle of global architecture and sustainable luxury.
+              </p>
             </div>
-            <Link href="/properties" className="group flex items-center gap-2 text-primary font-medium hover:text-primary-hover transition-colors whitespace-nowrap">
-              View all properties
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            <Link href="/properties" className="group flex items-center gap-3 text-sm font-extrabold uppercase tracking-[0.15em] text-primary hover:text-primary-hover transition-colors whitespace-nowrap font-jakarta">
+              View Collection
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-2" />
             </Link>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {featuredProperties.map((property, idx) => (
               <PropertyCard key={property.id} property={property} index={idx} />
             ))}
@@ -108,15 +129,25 @@ export default function Home() {
       </section>
 
       {/* Categories */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-32 bg-muted/20 border-y border-border/30">
         <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold tracking-tight mb-4">Explore by category</h2>
-            <p className="text-muted-foreground font-light max-w-xl mx-auto">Find exactly what you're looking for by browsing our specialized property categories.</p>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mb-24"
+          >
+            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tighter mb-6 font-jakarta">Design Philosophies</h2>
+            <p className="text-muted-foreground/80 text-xl font-medium">We organize our acquisitions around the emotional response of the space.</p>
+          </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {categories.map((category, idx) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+            {[
+              { name: 'Organic Villas', icon: Building2, desc: 'Architecture that flows with the terrain.' },
+              { name: 'Urban Sanctuaries', icon: Key, desc: 'Quiet triplexes above the city noise.' },
+              { name: 'Brutalist Retreats', icon: HomeIcon, desc: 'Raw honesty in concrete and light.' },
+              { name: 'Island Estates', icon: TrendingUp, desc: 'Total immersion in coastal horizons.' },
+            ].map((category, idx) => {
               const Icon = category.icon;
               return (
                 <motion.div
@@ -124,16 +155,15 @@ export default function Home() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: idx * 0.1 }}
-                  whileHover={{ y: -5 }}
-                  className="bg-card p-6 md:p-8 rounded-2xl border border-border/50 text-center flex flex-col items-center gap-5 cursor-pointer shadow-sm hover:shadow-lg transition-all"
+                  transition={{ duration: 0.5, delay: idx * 0.1 }}
+                  className="group flex flex-col items-start gap-6"
                 >
-                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
-                    <Icon className="w-8 h-8" />
+                  <div className="w-14 h-14 bg-background border border-border/50 rounded-2xl flex items-center justify-center text-primary shadow-sm group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500 group-hover:rotate-6">
+                    <Icon className="w-7 h-7" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lg">{category.name}</h3>
-                    <p className="text-sm text-muted-foreground mt-1">{category.count} properties</p>
+                    <h3 className="font-bold text-xl mb-2 font-jakarta">{category.name}</h3>
+                    <p className="text-sm text-muted-foreground/80 leading-relaxed">{category.desc}</p>
                   </div>
                 </motion.div>
               );
@@ -143,34 +173,44 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-emerald-900 z-0" />
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] mix-blend-overlay opacity-20 bg-cover bg-center" />
+      <section className="py-40 relative overflow-hidden bg-background border-t border-border/40">
+        <div className="absolute inset-0 z-0">
+           <Image
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
+            alt="Background Architecture"
+            fill
+            className="object-cover grayscale opacity-50 dark:opacity-30 transition-opacity duration-700"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/40 to-background z-1" />
+        </div>
         
-        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 text-center">
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.98 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6 }}
           >
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6 drop-shadow-sm">Ready to find your dream home?</h2>
-            <p className="text-white/90 text-lg md:text-xl font-light mb-10 max-w-2xl mx-auto drop-shadow-sm">
-              Join thousands of satisfied homeowners who found their perfect match through our platform.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/properties">
-                <button className="bg-white text-primary hover:bg-neutral-100 px-8 py-4 rounded-full font-bold transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 w-full sm:w-auto">
+            <h2 className="text-5xl md:text-7xl font-extrabold tracking-tighter text-foreground mb-10 font-jakarta leading-tight">
+              Begin your next <br className="hidden md:block"/>
+              <span className="text-primary italic font-light tracking-normal">Chapter.</span>
+            </h2>
+            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+              <Link href="/properties" className="w-full sm:w-auto">
+                <button className="bg-primary text-primary-foreground hover:opacity-90 px-12 py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] transition-all shadow-2xl hover:-translate-y-1 w-full font-jakarta">
                   Browse Properties
                 </button>
               </Link>
-              <button className="bg-transparent border border-white/30 text-white hover:bg-white/10 px-8 py-4 rounded-full font-medium transition-all w-full sm:w-auto">
-                Contact an Agent
-              </button>
+              <Link href="/contact" className="w-full sm:w-auto">
+                <button className="bg-foreground text-background hover:bg-primary hover:text-primary-foreground px-12 py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] transition-all w-full font-jakarta border border-transparent">
+                  Concierge Portal
+                </button>
+              </Link>
             </div>
           </motion.div>
         </div>
       </section>
+
     </div>
   );
 }
